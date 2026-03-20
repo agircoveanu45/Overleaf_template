@@ -1,0 +1,1053 @@
+% ============================================================================
+% Capitolul 1 - Modulatii digitale
+% Lucrare de licenta: "Implementarea unei scheme de modulatie adaptiva
+%                      in functie de conditiile canalului"
+% Universitatea Politehnica Bucuresti - Facultatea ETTI
+% ============================================================================
+
+\chapter{Modulații digitale}
+\label{cap:modulatii}
+
+\section{Introducere în modulațiile digitale}
+\label{sec:intro_modulatii}
+
+Comunicațiile electronice au parcurs o evoluție spectaculoasă de-a lungul ultimului secol, de la primele transmisii analogice prin unde radio până la sistemele digitale complexe care stau la baza infrastructurii moderne de telecomunicații. Această tranziție de la analogic la digital reprezintă, fără îndoială, una dintre cele mai importante revoluții tehnologice din istoria comunicațiilor \cite{proakis2008}.
+
+\subsection{Evoluția de la modulații analogice la modulații digitale}
+
+Modulațiile analogice, precum modulația de amplitudine (AM), modulația de frecvență (FM) și modulația de fază (PM), au reprezentat fundamentul comunicațiilor radio timp de mai bine de jumătate de secol. În cadrul acestor scheme de modulație, semnalul informațional (voce, muzică) era suprapus direct asupra unei purtătoare sinusoidale prin variația continuă a unuia dintre parametrii acesteia: amplitudinea, frecvența sau faza \cite{haykin2014}.
+
+Principiul de bază al modulației analogice poate fi descris matematic prin expresia generală a semnalului modulat:
+\begin{equation}
+    s(t) = A(t) \cos\left[2\pi f_c t + \phi(t)\right]
+    \label{eq:semnal_general}
+\end{equation}
+unde $A(t)$ reprezintă amplitudinea instantanee (variabilă în cazul AM), $f_c$ este frecvența purtătoarei, iar $\phi(t)$ este faza instantanee (variabilă în cazul FM și PM).
+
+Deși modulațiile analogice au servit cu succes nevoile de comunicație ale secolului XX, acestea prezintă o serie de limitări fundamentale care au motivat tranziția către tehnicile digitale:
+
+\begin{itemize}
+    \item \textbf{Sensibilitate la zgomot și distorsiuni}: Semnalele analogice se degradează progresiv pe parcursul propagării. Fiecare etapă de amplificare sau retransmisie introduce zgomot suplimentar care nu poate fi eliminat, deoarece informația utilă și zgomotul ocupă aceeași bandă de frecvențe și nu pot fi separate \cite{sklar2001}.
+
+    \item \textbf{Imposibilitatea regenerării perfecte}: Spre deosebire de semnalele digitale, care pot fi regenerate la valoarea lor exactă prin intermediul repetoarelor digitale, semnalele analogice pot fi doar amplificate, amplificând simultan și zgomotul acumulat.
+
+    \item \textbf{Ineficiența spectrală}: Sistemele analogice convenționale necesită alocarea unei benzi de frecvențe dedicate pentru fiecare canal de comunicație, ceea ce limitează numărul de utilizatori simultani.
+
+    \item \textbf{Lipsa mecanismelor de protecție a informației}: Modulațiile analogice nu permit implementarea eficientă a codurilor de detecție și corecție a erorilor, ceea ce face transmisia vulnerabilă la perturbații.
+
+    \item \textbf{Dificultatea multiplexării}: Deși tehnici precum FDM (Frequency Division Multiplexing) permit partajarea mediului de transmisie, flexibilitatea este limitată comparativ cu tehnicile digitale precum TDM, CDM sau OFDM.
+\end{itemize}
+
+Tranziția către modulațiile digitale a fost catalizată de mai mulți factori tehnologici și economici. Dezvoltarea teoriei informației de către Claude Shannon în 1948 a stabilit fundamentele teoretice ale comunicațiilor digitale, demonstrând existența unei limite superioare a ratei de transmisie fiabile pe un canal cu zgomot. Teorema capacității canalului Shannon-Hartley oferă expresia:
+\begin{equation}
+    C = B \log_2\left(1 + \frac{S}{N}\right) \quad [\text{biți/s}]
+    \label{eq:shannon}
+\end{equation}
+unde $C$ este capacitatea canalului în biți pe secundă, $B$ este lățimea de bandă a canalului în Hz, iar $S/N$ este raportul semnal-zgomot (SNR) \cite{proakis2008}. Această teoremă fundamentală arată că, pentru orice canal de comunicație cu zgomot, există o rată maximă de transmisie la care informația poate fi transmisă cu o probabilitate de eroare arbitrar de mică, cu condiția utilizării unei codificări adecvate.
+
+\subsection{Importanța modulațiilor digitale în comunicațiile moderne}
+
+Modulațiile digitale au devenit pilonul central al tuturor sistemelor moderne de telecomunicații, de la telefonia mobilă (4G LTE, 5G NR) la rețelele Wi-Fi, comunicațiile prin satelit, transmisiunile de televiziune digitală și conexiunile de fibră optică \cite{rappaport2024}. Avantajele principale ale modulațiilor digitale includ:
+
+\begin{enumerate}
+    \item \textbf{Robustețe la zgomot}: Semnalele digitale transmit un set finit de simboluri discrete. La recepție, un detector de prag poate decide corect simbolul transmis atâta timp cât zgomotul nu depășește o anumită limită. Aceasta conferă o rezistență intrinsecă superioară față de semnalele analogice.
+
+    \item \textbf{Regenerarea semnalului}: Repetoarele digitale pot reconstitui perfect semnalul original, eliminând zgomotul acumulat. Acest lucru permite transmisia pe distanțe foarte mari fără degradarea calității.
+
+    \item \textbf{Codificarea canalului}: Modulațiile digitale permit utilizarea codurilor de detecție și corecție a erorilor (FEC -- \textit{Forward Error Correction}), cum ar fi codurile convoluționale, turbo codurile sau codurile LDPC, care reduc dramatic probabilitatea de eroare \cite{sklar2001}.
+
+    \item \textbf{Eficiență spectrală superioară}: Schemele de modulație de ordin înalt (M-QAM, M-PSK) permit transmiterea mai multor biți per simbol, crescând debitul de date fără a necesita lățime de bandă suplimentară.
+
+    \item \textbf{Securitatea informației}: Semnalele digitale pot fi criptate eficient, asigurând confidențialitatea comunicațiilor.
+
+    \item \textbf{Flexibilitate și adaptabilitate}: Parametrii transmisiei digitale (rata de modulație, puterea, codificarea) pot fi ajustați dinamic în funcție de condițiile canalului, concept care stă la baza modulației adaptive, subiectul central al prezentei lucrări.
+
+    \item \textbf{Convergența serviciilor}: Toate tipurile de informație (voce, date, video) pot fi convertite în format digital și transmise prin aceeași infrastructură.
+\end{enumerate}
+
+Un parametru esențial în evaluarea performanțelor unei scheme de modulație digitale este \textit{eficiența spectrală}, definită ca raportul dintre debitul binar și lățimea de bandă ocupată:
+\begin{equation}
+    \eta = \frac{R_b}{B} = \frac{\log_2 M}{1+\alpha} \quad [\text{biți/s/Hz}]
+    \label{eq:eficienta_spectrala}
+\end{equation}
+unde $R_b$ este rata de biți, $B$ este lățimea de bandă, $M$ este ordinul modulației (numărul de simboluri din constelație), iar $\alpha$ este factorul de \textit{roll-off} al filtrului de formare a impulsului (tipic între 0 și 1) \cite{proakis2008}.
+
+Tabelul~\ref{tab:comparatie_generala} prezintă o sinteză a principalelor scheme de modulație digitale care vor fi analizate în detaliu în secțiunile următoare.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparație generală a schemelor de modulație digitale analizate}
+    \label{tab:comparatie_generala}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Parametru} & \textbf{BPSK} & \textbf{QPSK} & \textbf{16-QAM} & \textbf{64-QAM} \\
+        \hline
+        Biți/simbol ($\log_2 M$) & 1 & 2 & 4 & 6 \\
+        \hline
+        Număr simboluri ($M$) & 2 & 4 & 16 & 64 \\
+        \hline
+        Eficiență spectrală [biți/s/Hz] & 1 & 2 & 4 & 6 \\
+        \hline
+        SNR necesar ($\text{BER}=10^{-6}$) & $\approx$10,5 dB & $\approx$10,5 dB & $\approx$14,5 dB & $\approx$18,5 dB \\
+        \hline
+        Complexitate receptor & Scăzută & Scăzută & Medie & Ridicată \\
+        \hline
+    \end{tabular}
+\end{table}
+
+În secțiunile următoare, fiecare schemă de modulație va fi analizată în detaliu, incluzând principiul de funcționare, expresiile matematice ale semnalelor modulate, diagramele de constelație și performanțele în termeni de probabilitate de eroare pe bit.
+
+
+% ============================================================================
+\section{Modulația BPSK}
+\label{sec:bpsk}
+
+\subsection{Principiul de funcționare}
+
+Modulația BPSK (\textit{Binary Phase Shift Keying} -- Modulația prin Deplasarea Binară a Fazei) este cea mai simplă schemă de modulație digitală de fază și, totodată, cea mai robustă la zgomot dintre toate schemele de modulație digitale utilizate în practică \cite{proakis2008}. Principiul fundamental al BPSK constă în asocierea celor două valori binare posibile (0 și 1) cu două faze ale semnalului purtător, separate la $180°$ ($\pi$ radiani).
+
+Concret, bitul „1" logic este reprezentat printr-un semnal sinusoidal cu o anumită fază de referință, în timp ce bitul „0" logic este reprezentat prin același semnal sinusoidal, dar cu faza deplasată cu $\pi$ radiani (echivalent cu inversarea polarității semnalului). Această separare maximă a fazelor conferă BPSK cea mai mare distanță Euclidiană între simboluri pentru o putere medie dată, ceea ce explică performanțele superioare în ceea ce privește rata de eroare pe bit.
+
+\subsection{Expresia matematică a semnalului modulat}
+
+Semnalul BPSK poate fi exprimat matematic sub forma:
+\begin{equation}
+    s_{\text{BPSK}}(t) = A_c \cdot d(t) \cdot \cos(2\pi f_c t + \phi_0), \quad 0 \leq t \leq T_b
+    \label{eq:bpsk_semnal}
+\end{equation}
+unde $A_c$ este amplitudinea purtătoarei, $d(t) \in \{-1, +1\}$ este semnalul de date bipolar (obținut prin maparea $0 \to -1$ și $1 \to +1$), $f_c$ este frecvența purtătoarei, $\phi_0$ este faza inițială (de obicei considerată 0), iar $T_b$ este durata unui bit.
+
+Alternativ, semnalul BPSK poate fi scris în funcție de faza discretă:
+\begin{equation}
+    s_{\text{BPSK}}(t) = A_c \cos(2\pi f_c t + \theta_i), \quad \theta_i \in \{0, \pi\}
+    \label{eq:bpsk_faza}
+\end{equation}
+
+Energia per bit a semnalului BPSK este:
+\begin{equation}
+    E_b = \frac{A_c^2 T_b}{2}
+    \label{eq:bpsk_energie}
+\end{equation}
+
+Utilizând funcțiile de bază ortonormale, reprezentarea BPSK în spațiul semnalelor este unidimensională. Funcția de bază este:
+\begin{equation}
+    \phi_1(t) = \sqrt{\frac{2}{T_b}} \cos(2\pi f_c t), \quad 0 \leq t \leq T_b
+    \label{eq:bpsk_baza}
+\end{equation}
+
+Cele două simboluri BPSK sunt reprezentate ca puncte pe axa reală la coordonatele $s_1 = +\sqrt{E_b}$ (pentru bitul „1") și $s_2 = -\sqrt{E_b}$ (pentru bitul „0").
+
+\subsection{Diagrama constelației BPSK}
+
+Diagrama constelației BPSK este cea mai simplă posibilă, constând din două puncte situate pe axa reală (componenta \textit{in-phase}, I), la distanțe egale față de origine, dar pe direcții opuse.
+
+% Placeholder pentru diagrama de constelație BPSK
+\begin{figure}[htbp]
+    \centering
+    % \includegraphics[width=0.5\textwidth]{figuri/constelatie_bpsk.pdf}
+    % TODO: Adaugă diagrama de constelație BPSK - două puncte pe axa I la -sqrt(Eb) și +sqrt(Eb)
+    \fbox{\parbox{0.5\textwidth}{\centering\vspace{3cm}\textbf{Diagrama constelației BPSK}\\Două puncte: $(-\sqrt{E_b}, 0)$ și $(+\sqrt{E_b}, 0)$\vspace{3cm}}}
+    \caption{Diagrama constelației pentru modulația BPSK}
+    \label{fig:constelatie_bpsk}
+\end{figure}
+
+Distanța minimă Euclidiană între cele două simboluri este:
+\begin{equation}
+    d_{\min} = 2\sqrt{E_b}
+    \label{eq:bpsk_dmin}
+\end{equation}
+
+Această distanță maximă între simboluri, pentru o energie dată per bit, este motivul pentru care BPSK oferă cea mai bună performanță BER dintre toate schemele de modulație cu aceeași energie per bit.
+
+\subsection{Avantaje și dezavantaje ale BPSK}
+
+\textbf{Avantaje:}
+\begin{itemize}
+    \item Cea mai bună performanță BER pentru o energie per bit dată (cea mai robustă la zgomot).
+    \item Simplitate maximă a circuitelor de modulație și demodulație.
+    \item Nu necesită estimarea amplitudinii la receptor (insensibilă la variații de amplitudine).
+    \item Potrivită pentru canale cu SNR scăzut sau cu fading puternic.
+\end{itemize}
+
+\textbf{Dezavantaje:}
+\begin{itemize}
+    \item Eficiență spectrală scăzută: transmite doar 1 bit per simbol.
+    \item Nu este potrivită pentru aplicații care necesită debit mare de date în bandă limitată.
+    \item Poate suferi de ambiguitate de fază cu $180°$ la receptor (rezolvabilă prin DBPSK -- BPSK diferențial).
+\end{itemize}
+
+
+% ============================================================================
+\section{Modulația QPSK}
+\label{sec:qpsk}
+
+\subsection{Principiul de funcționare}
+
+Modulația QPSK (\textit{Quadrature Phase Shift Keying} -- Modulația prin Deplasarea în Cuadratură a Fazei) reprezintă o extensie naturală a BPSK, în care se utilizează patru faze distincte ale purtătoarei pentru a codifica informația. Fiecare simbol QPSK transportă 2 biți de informație, ceea ce dublează eficiența spectrală față de BPSK, fără a necesita o creștere a lățimii de bandă \cite{haykin2014}.
+
+Principiul fundamental al QPSK se bazează pe descompunerea semnalului modulat în două componente ortogonale: componenta \textit{in-phase} (I) și componenta \textit{quadrature} (Q). Fiecare componentă transportă independent câte un bit, utilizând modulația BPSK pe purtătoare ortogonale ($\cos$ și $\sin$). Cele patru faze utilizate sunt de regulă $\pi/4$, $3\pi/4$, $5\pi/4$ și $7\pi/4$ (sau, echivalent, $45°$, $135°$, $225°$, $315°$).
+
+\subsection{Maparea biților pe simboluri}
+
+În QPSK, fluxul de biți de intrare este împărțit în perechi de câte 2 biți, numite \textit{dibiți}. Fiecare dibit este mapat pe unul dintre cele patru simboluri ale constelației. Maparea Gray este utilizată pentru a minimiza numărul de erori de biți atunci când un simbol este confundat cu un simbol adiacent (în maparea Gray, simbolurile adiacente diferă prin exact un singur bit):
+
+\begin{table}[htbp]
+    \centering
+    \caption{Maparea Gray pentru QPSK}
+    \label{tab:mapare_qpsk}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Dibit} ($b_1 b_0$) & \textbf{Faza} $\theta_i$ & \textbf{Componenta I} & \textbf{Componenta Q} \\
+        \hline
+        00 & $\pi/4$ (45°) & $+\frac{1}{\sqrt{2}}$ & $+\frac{1}{\sqrt{2}}$ \\
+        \hline
+        01 & $3\pi/4$ (135°) & $-\frac{1}{\sqrt{2}}$ & $+\frac{1}{\sqrt{2}}$ \\
+        \hline
+        11 & $5\pi/4$ (225°) & $-\frac{1}{\sqrt{2}}$ & $-\frac{1}{\sqrt{2}}$ \\
+        \hline
+        10 & $7\pi/4$ (315°) & $+\frac{1}{\sqrt{2}}$ & $-\frac{1}{\sqrt{2}}$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Expresia matematică a semnalului QPSK}
+
+Semnalul QPSK poate fi exprimat matematic sub forma:
+\begin{equation}
+    s_{\text{QPSK}}(t) = A_c \cos\left(2\pi f_c t + \theta_i\right), \quad \theta_i = \frac{(2i-1)\pi}{4}, \quad i = 1, 2, 3, 4
+    \label{eq:qpsk_semnal}
+\end{equation}
+
+Această expresie poate fi descompusă în componentele I și Q:
+\begin{equation}
+    s_{\text{QPSK}}(t) = \underbrace{A_c \cos(\theta_i) \cos(2\pi f_c t)}_{\text{componenta I}} - \underbrace{A_c \sin(\theta_i) \sin(2\pi f_c t)}_{\text{componenta Q}}
+    \label{eq:qpsk_iq}
+\end{equation}
+
+Definind componentele $I_i = A_c \cos(\theta_i)$ și $Q_i = A_c \sin(\theta_i)$, semnalul QPSK devine:
+\begin{equation}
+    s_{\text{QPSK}}(t) = I_i \cdot \cos(2\pi f_c t) - Q_i \cdot \sin(2\pi f_c t)
+    \label{eq:qpsk_iq2}
+\end{equation}
+
+Funcțiile de bază ortonormale pentru QPSK sunt:
+\begin{equation}
+    \phi_1(t) = \sqrt{\frac{2}{T_s}} \cos(2\pi f_c t), \quad \phi_2(t) = -\sqrt{\frac{2}{T_s}} \sin(2\pi f_c t), \quad 0 \leq t \leq T_s
+    \label{eq:qpsk_baze}
+\end{equation}
+unde $T_s = 2T_b$ este durata unui simbol QPSK (de două ori durata unui bit, deoarece fiecare simbol conține 2 biți).
+
+Energia per simbol este $E_s = 2E_b$, iar coordonatele celor patru simboluri în spațiul semnalelor sunt:
+\begin{equation}
+    \mathbf{s}_i = \left(\pm\sqrt{\frac{E_s}{2}},\ \pm\sqrt{\frac{E_s}{2}}\right) = \left(\pm\sqrt{E_b},\ \pm\sqrt{E_b}\right)
+    \label{eq:qpsk_coordonate}
+\end{equation}
+
+\subsection{Diagrama constelației QPSK}
+
+Diagrama constelației QPSK constă din patru puncte distribuite uniform pe un cerc de rază $\sqrt{E_s} = \sqrt{2E_b}$, la intervale de $90°$.
+
+% Placeholder pentru diagrama de constelație QPSK
+\begin{figure}[htbp]
+    \centering
+    % \includegraphics[width=0.55\textwidth]{figuri/constelatie_qpsk.pdf}
+    % TODO: Adaugă diagrama de constelație QPSK - patru puncte pe cerc la 45, 135, 225, 315 grade
+    \fbox{\parbox{0.55\textwidth}{\centering\vspace{3.5cm}\textbf{Diagrama constelației QPSK}\\Patru puncte la fazele $\pi/4$, $3\pi/4$, $5\pi/4$, $7\pi/4$\\cu mapare Gray: 00, 01, 11, 10\vspace{3.5cm}}}
+    \caption{Diagrama constelației pentru modulația QPSK cu mapare Gray}
+    \label{fig:constelatie_qpsk}
+\end{figure}
+
+Distanța minimă Euclidiană între două simboluri adiacente în constelația QPSK este:
+\begin{equation}
+    d_{\min} = \sqrt{2E_s \cdot \left(1 - \cos\frac{\pi}{2}\right)} = \sqrt{2E_s} = 2\sqrt{E_b}
+    \label{eq:qpsk_dmin}
+\end{equation}
+
+Se observă un rezultat remarcabil: distanța minimă Euclidiană a constelației QPSK, exprimată în funcție de energia per bit $E_b$, este identică cu cea a BPSK. Aceasta înseamnă că QPSK oferă aceeași performanță BER ca BPSK, dar cu o eficiență spectrală dublă \cite{proakis2008}.
+
+\subsection{Comparație QPSK vs. BPSK}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparație detaliată între BPSK și QPSK}
+    \label{tab:bpsk_vs_qpsk}
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Parametru} & \textbf{BPSK} & \textbf{QPSK} \\
+        \hline
+        Biți per simbol & 1 & 2 \\
+        \hline
+        Eficiență spectrală [biți/s/Hz] & 1 & 2 \\
+        \hline
+        Lățime de bandă necesară & $R_b / (1+\alpha)$ & $R_b / [2(1+\alpha)]$ \\
+        \hline
+        $d_{\min}$ (funcție de $E_b$) & $2\sqrt{E_b}$ & $2\sqrt{E_b}$ \\
+        \hline
+        BER teoretic (canal AWGN) & $Q\left(\sqrt{\frac{2E_b}{N_0}}\right)$ & $Q\left(\sqrt{\frac{2E_b}{N_0}}\right)$ \\
+        \hline
+        Complexitate modulator & Scăzută & Moderată \\
+        \hline
+        Complexitate demodulator & Scăzută & Moderată \\
+        \hline
+        Variația anvelopei & Constantă & Constantă \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Concluzia principală este că QPSK reprezintă o alegere mai eficientă decât BPSK în majoritatea aplicațiilor practice, deoarece oferă de două ori mai mulți biți per hertz de bandă, fără nicio penalizare în termeni de BER (când comparația se face la aceeași $E_b/N_0$). Din acest motiv, QPSK este modulația de bază utilizată în numeroase standarde de comunicații, inclusiv DVB-S (televiziune prin satelit), CDMA2000, UMTS și LTE \cite{lte3gpp}.
+
+
+% ============================================================================
+\section{Modulația 16-QAM}
+\label{sec:16qam}
+
+\subsection{Principiul de funcționare}
+
+Modulația 16-QAM (\textit{16-ary Quadrature Amplitude Modulation} -- Modulația în Cuadratură a Amplitudinii cu 16 simboluri) reprezintă un pas semnificativ în creșterea eficienței spectrale, trecând de la modulația exclusiv de fază (PSK) la modulația combinată de amplitudine și fază. În 16-QAM, fiecare simbol transportă 4 biți de informație ($\log_2 16 = 4$), oferind o eficiență spectrală de 4 biți/s/Hz \cite{proakis2008}.
+
+Spre deosebire de QPSK, unde toate simbolurile au aceeași amplitudine (se află pe un cerc), în 16-QAM simbolurile sunt distribuite pe o grilă rectangulară în planul I-Q, prezentând atât diferențe de fază, cât și diferențe de amplitudine. Această abordare permite o utilizare mai eficientă a spațiului de semnal, dar introduce o sensibilitate crescută la distorsiunile de amplitudine și la zgomot.
+
+Modulatorul 16-QAM funcționează prin împărțirea fluxului de biți în grupuri de câte 4 biți. Primii 2 biți determină componenta I (amplitudinea pe axa \textit{in-phase}), iar ultimii 2 biți determină componenta Q (amplitudinea pe axa \textit{quadrature}). Fiecare componentă poate lua una din valorile $\{-3d, -d, +d, +3d\}$, unde $d$ este distanța unitară normalizată.
+
+\subsection{Expresia matematică a semnalului 16-QAM}
+
+Semnalul 16-QAM poate fi scris sub forma generală:
+\begin{equation}
+    s_{\text{16-QAM}}(t) = A_I(t) \cdot \cos(2\pi f_c t) - A_Q(t) \cdot \sin(2\pi f_c t), \quad 0 \leq t \leq T_s
+    \label{eq:16qam_semnal}
+\end{equation}
+unde $A_I(t) \in \{-3d, -d, +d, +3d\}$ și $A_Q(t) \in \{-3d, -d, +d, +3d\}$.
+
+Energia medie per simbol se calculează ca media aritmetică a energiilor tuturor celor 16 simboluri. Pentru o constelație 16-QAM cu simboluri echiprobabile, energia medie per simbol este:
+\begin{equation}
+    E_s = \frac{1}{16} \sum_{i=1}^{16} \left(A_{I,i}^2 + A_{Q,i}^2\right) \cdot \frac{T_s}{2}
+    \label{eq:16qam_es_suma}
+\end{equation}
+
+Calculând explicit suma pătratelor coordonatelor pentru toate cele 16 simboluri ale grilei:
+\begin{equation}
+    \sum_{i=1}^{16} \left(A_{I,i}^2 + A_{Q,i}^2\right) = 4 \times \left[(1)^2+(1)^2+(3)^2+(3)^2\right] \cdot d^2 \cdot 2 = 160 \, d^2
+    \label{eq:16qam_suma_patrate}
+\end{equation}
+
+Astfel, energia medie per simbol normalizată este:
+\begin{equation}
+    E_s = \frac{160 \, d^2}{16} \cdot \frac{T_s}{2} = 10 \, d^2 \cdot \frac{T_s}{2}
+    \label{eq:16qam_es}
+\end{equation}
+
+Deoarece fiecare simbol conține $k = \log_2 16 = 4$ biți, energia medie per bit este:
+\begin{equation}
+    E_b = \frac{E_s}{k} = \frac{E_s}{4} = \frac{10\, d^2}{4}\cdot\frac{T_s}{2} = \frac{5\, d^2 T_s}{4}
+    \label{eq:16qam_eb}
+\end{equation}
+
+\subsection{Diagrama constelației 16-QAM și maparea Gray}
+
+Diagrama constelației 16-QAM constă din 16 puncte aranjate pe o grilă regulată $4 \times 4$ în planul complex I-Q.
+
+% Placeholder pentru diagrama de constelație 16-QAM
+\begin{figure}[htbp]
+    \centering
+    % \includegraphics[width=0.65\textwidth]{figuri/constelatie_16qam.pdf}
+    % TODO: Adaugă diagrama de constelație 16-QAM - grilă 4x4 cu mapare Gray
+    \fbox{\parbox{0.65\textwidth}{\centering\vspace{4cm}\textbf{Diagrama constelației 16-QAM}\\Grilă $4 \times 4$ cu coordonate $\{-3d, -d, +d, +3d\}$\\pe ambele axe I și Q, cu mapare Gray\vspace{4cm}}}
+    \caption{Diagrama constelației 16-QAM cu mapare Gray}
+    \label{fig:constelatie_16qam}
+\end{figure}
+
+Maparea Gray (\textit{Gray coding}) este esențială în proiectarea constelațiilor QAM. Principiul constă în atribuirea etichetelor binare astfel încât orice două simboluri adiacente (la distanță Euclidiană minimă) să difere prin exact un singur bit. Acest aranjament minimizează numărul mediu de biți eronat atunci când un simbol este confundat cu un vecin, ceea ce este scenariul de eroare dominant la SNR ridicate \cite{haykin2014}.
+
+Pentru 16-QAM, maparea Gray se realizează independent pe cele două axe. Componenta I utilizează codul Gray pe 2 biți $\{00, 01, 11, 10\}$ mapat pe nivelurile $\{-3d, -d, +d, +3d\}$, iar componenta Q utilizează aceeași mapare. Tabelul~\ref{tab:mapare_16qam} prezintă câteva exemple de mapare.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Exemple de mapare Gray pentru 16-QAM (biți: $b_3 b_2 b_1 b_0$)}
+    \label{tab:mapare_16qam}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Etichetă binară} & \textbf{I} ($b_3 b_2$) & \textbf{Q} ($b_1 b_0$) & \textbf{Coordonate} $(I, Q)$ \\
+        \hline
+        0000 & 00 $\to -3d$ & 00 $\to -3d$ & $(-3d, -3d)$ \\
+        \hline
+        0001 & 00 $\to -3d$ & 01 $\to -d$ & $(-3d, -d)$ \\
+        \hline
+        0011 & 00 $\to -3d$ & 11 $\to +d$ & $(-3d, +d)$ \\
+        \hline
+        0010 & 00 $\to -3d$ & 10 $\to +3d$ & $(-3d, +3d)$ \\
+        \hline
+        0100 & 01 $\to -d$ & 00 $\to -3d$ & $(-d, -3d)$ \\
+        \hline
+        1100 & 11 $\to +d$ & 00 $\to -3d$ & $(+d, -3d)$ \\
+        \hline
+        1111 & 11 $\to +d$ & 11 $\to +d$ & $(+d, +d)$ \\
+        \hline
+        1010 & 10 $\to +3d$ & 10 $\to +3d$ & $(+3d, +3d)$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Distanța minimă Euclidiană între simboluri adiacente este:
+\begin{equation}
+    d_{\min} = 2d = \sqrt{\frac{6E_s}{15}} = \sqrt{\frac{6 \cdot 4 E_b}{15}} = \sqrt{\frac{24 E_b}{15}} = \sqrt{\frac{8E_b}{5}}
+    \label{eq:16qam_dmin}
+\end{equation}
+
+\subsection{Compromisul eficiență spectrală vs. robustețe}
+
+Modulația 16-QAM exemplifică compromisul fundamental din comunicațiile digitale între eficiența spectrală și robustețea la zgomot. Cu 4 biți per simbol, 16-QAM oferă de două ori eficiența spectrală a QPSK, dar la costul unei sensibilități crescute la zgomot.
+
+Comparând distanțele minime normalizate (la aceeași $E_b$) pentru QPSK și 16-QAM:
+\begin{equation}
+    \frac{d_{\min,\text{16-QAM}}}{d_{\min,\text{QPSK}}} = \frac{\sqrt{8E_b/5}}{2\sqrt{E_b}} = \frac{\sqrt{8/5}}{2} = \frac{2\sqrt{2/5}}{2} = \sqrt{\frac{2}{5}} \approx 0{,}632
+    \label{eq:raport_dmin}
+\end{equation}
+
+Aceasta înseamnă că, la aceeași energie per bit, distanța minimă în 16-QAM este cu aproximativ $37\%$ mai mică decât în QPSK, ceea ce se traduce într-o performanță BER inferioară. Exprimat în decibeli, penalizarea SNR a 16-QAM față de QPSK este de aproximativ:
+\begin{equation}
+    \Delta \text{SNR} = 10 \log_{10}\left(\frac{5}{2}\right) \approx 4 \text{ dB}
+    \label{eq:penalizare_16qam}
+\end{equation}
+
+Aceasta înseamnă că, pentru a atinge aceeași rată de eroare pe bit, 16-QAM necesită un SNR cu aproximativ 4 dB mai mare decât QPSK.
+
+\textbf{Exemplu numeric:} Considerăm un sistem de comunicație care operează cu o rată de biți de $R_b = 10$ Mbiți/s și un factor de \textit{roll-off} $\alpha = 0{,}25$. Lățimea de bandă necesară este:
+\begin{itemize}
+    \item Pentru QPSK: $B_{\text{QPSK}} = \frac{R_b}{2} \cdot (1+\alpha) = \frac{10 \times 10^6}{2} \cdot 1{,}25 = 6{,}25$ MHz
+    \item Pentru 16-QAM: $B_{\text{16-QAM}} = \frac{R_b}{4} \cdot (1+\alpha) = \frac{10 \times 10^6}{4} \cdot 1{,}25 = 3{,}125$ MHz
+\end{itemize}
+
+Astfel, 16-QAM necesită doar jumătate din lățimea de bandă necesară pentru QPSK, la aceeași rată de biți, dar necesită un SNR cu aproximativ 4 dB mai mare pentru a menține aceeași performanță BER.
+
+
+% ============================================================================
+\section{Modulația 64-QAM}
+\label{sec:64qam}
+
+\subsection{Principiul de funcționare}
+
+Modulația 64-QAM (\textit{64-ary Quadrature Amplitude Modulation}) extinde principiul QAM la un alfabet de 64 de simboluri, aranjate pe o grilă rectangulară $8 \times 8$ în planul I-Q. Fiecare simbol transportă $\log_2 64 = 6$ biți de informație, oferind o eficiență spectrală de 6 biți/s/Hz. Această schemă de modulație este utilizată pe scară largă în sistemele de comunicații cu capacitate ridicată, precum rețelele LTE, 5G NR, cablul digital și Wi-Fi (IEEE 802.11ac/ax) \cite{rappaport2024, ieee80211}.
+
+Semnalul 64-QAM are aceeași formă generală ca 16-QAM:
+\begin{equation}
+    s_{\text{64-QAM}}(t) = A_I(t) \cdot \cos(2\pi f_c t) - A_Q(t) \cdot \sin(2\pi f_c t), \quad 0 \leq t \leq T_s
+    \label{eq:64qam_semnal}
+\end{equation}
+unde acum $A_I(t), A_Q(t) \in \{-7d, -5d, -3d, -d, +d, +3d, +5d, +7d\}$, adică fiecare componentă poate lua una din 8 valori posibile.
+
+\subsection{Diagrama constelației 64-QAM}
+
+Constelația 64-QAM formează o grilă uniformă de $8 \times 8 = 64$ puncte în planul I-Q. Maparea Gray este aplicată independent pe fiecare axă, utilizând codul Gray pe 3 biți: $\{000, 001, 011, 010, 110, 111, 101, 100\}$, mapat pe nivelurile $\{-7d, -5d, -3d, -d, +d, +3d, +5d, +7d\}$.
+
+% Placeholder pentru diagrama de constelație 64-QAM
+\begin{figure}[htbp]
+    \centering
+    % \includegraphics[width=0.7\textwidth]{figuri/constelatie_64qam.pdf}
+    % TODO: Adaugă diagrama de constelație 64-QAM - grilă 8x8 cu mapare Gray
+    \fbox{\parbox{0.7\textwidth}{\centering\vspace{4.5cm}\textbf{Diagrama constelației 64-QAM}\\Grilă $8 \times 8$ cu 64 de puncte\\Coordonate pe fiecare axă: $\{-7d, -5d, -3d, -d, +d, +3d, +5d, +7d\}$\\Mapare Gray pe 6 biți (3 biți I + 3 biți Q)\vspace{4.5cm}}}
+    \caption{Diagrama constelației 64-QAM cu mapare Gray}
+    \label{fig:constelatie_64qam}
+\end{figure}
+
+Energia medie per simbol pentru 64-QAM se calculează considerând toate cele 64 de simboluri echiprobabile:
+\begin{equation}
+    E_s = \frac{d^2}{64} \cdot 2 \sum_{i \in \{1,3,5,7\}} \sum_{j \in \{1,3,5,7\}} (i^2 + j^2) \cdot \frac{T_s}{2}
+    \label{eq:64qam_es_suma}
+\end{equation}
+
+Efectuând calculul, suma pătratelor coordonatelor pentru un sfert din constelație (un cadran) este:
+\begin{equation}
+    \sum_{i \in \{1,3,5,7\}} i^2 = 1 + 9 + 25 + 49 = 84
+    \label{eq:64qam_suma_cadran}
+\end{equation}
+
+Prin simetrie, pentru toți cei 64 de simboluri:
+\begin{equation}
+    E_s = \frac{d^2 T_s}{2} \cdot \frac{2 \cdot 4 \cdot 84 \cdot 2}{64} = 42 \, d^2 \cdot \frac{T_s}{2}
+    \label{eq:64qam_es_final}
+\end{equation}
+
+Energia per bit devine:
+\begin{equation}
+    E_b = \frac{E_s}{6} = 7 \, d^2 \cdot \frac{T_s}{2}
+    \label{eq:64qam_eb}
+\end{equation}
+
+Distanța minimă Euclidiană între simboluri adiacente este $d_{\min} = 2d$, iar exprimată în funcție de $E_b$:
+\begin{equation}
+    d_{\min} = 2d = 2\sqrt{\frac{E_b}{7 \cdot T_s/2}} \cdot \sqrt{\frac{T_s}{2}} = \sqrt{\frac{4E_b}{7}} = \sqrt{\frac{24E_b}{42}}
+    \label{eq:64qam_dmin}
+\end{equation}
+
+\subsection{Avantaje în eficiența de bandă}
+
+Avantajul principal al 64-QAM este eficiența spectrală ridicată de 6 biți/s/Hz. Comparativ cu QPSK (2 biți/s/Hz), 64-QAM triplează debitul de date pentru aceeași lățime de bandă.
+
+\textbf{Exemplu numeric:} Considerăm un canal cu lățimea de bandă $B = 20$ MHz (tipic pentru LTE) și factor de \textit{roll-off} neglijabil. Debitul maxim teoretic este:
+\begin{itemize}
+    \item QPSK: $R_b = 2 \times 20 \times 10^6 = 40$ Mbiți/s
+    \item 16-QAM: $R_b = 4 \times 20 \times 10^6 = 80$ Mbiți/s
+    \item 64-QAM: $R_b = 6 \times 20 \times 10^6 = 120$ Mbiți/s
+\end{itemize}
+
+\subsection{Sensibilitatea la zgomot}
+
+Prețul plătit pentru eficiența spectrală ridicată este o sensibilitate mult mai mare la zgomot, la interferențe și la imperfecțiunile hardware. Principalele surse de degradare a performanțelor 64-QAM sunt:
+
+\begin{itemize}
+    \item \textbf{Zgomotul AWGN}: Cu 64 de simboluri distribuite pe o grilă densă, distanța minimă Euclidiană este mult mai mică decât la QPSK sau 16-QAM (la aceeași energie per bit), ceea ce crește probabilitatea de eroare.
+
+    \item \textbf{Zgomotul de fază}: Imperfecțiunile oscilatorului local (jitter de fază) introduc rotații aleatorii ale constelației recepționate, care afectează mai grav constelațiile cu mai multe simboluri.
+
+    \item \textbf{Neliniaritățile amplificatorului}: 64-QAM prezintă un raport mare între puterea de vârf și puterea medie (PAPR), ceea ce necesită amplificatoare de putere cu un \textit{back-off} semnificativ, reducând eficiența energetică.
+
+    \item \textbf{Fadingul selectiv în frecvență}: Variațiile de atenuare în interiorul benzii de frecvență afectează diferit simbolurile cu amplitudini diferite, degradând performanțele.
+\end{itemize}
+
+Din aceste motive, 64-QAM este utilizată doar în condiții de canal favorabile (SNR ridicat), iar în condiții de canal nefavorabile sistemul comută pe modulații de ordin inferior (QPSK sau 16-QAM). Acest principiu stă la baza modulației adaptive, care va fi prezentată detaliat în Secțiunea~\ref{sec:modulatie_adaptiva} \cite{goldsmith2005}.
+
+
+% ============================================================================
+\section{Probabilitatea de eroare pe bit (BER)}
+\label{sec:ber}
+
+\subsection{Concepte fundamentale}
+
+Probabilitatea de eroare pe bit (\textit{Bit Error Rate} -- BER) este metrica fundamentală de performanță a oricărui sistem de comunicație digitală. BER este definită ca raportul dintre numărul de biți recepționați eronat și numărul total de biți transmiși \cite{proakis2008}:
+\begin{equation}
+    \text{BER} = P_b = \frac{\text{Număr biți eronate}}{\text{Număr total biți transmiși}}
+    \label{eq:ber_definitie}
+\end{equation}
+
+Pentru analiza teoretică a BER, se utilizează două funcții matematice esențiale: funcția $Q$ și funcția eroare complementară $\text{erfc}$.
+
+\subsection{Funcția Q și funcția erfc}
+
+Funcția $Q$ este definită ca probabilitatea ca o variabilă aleatoare Gaussiană normală standard ($\mu = 0$, $\sigma = 1$) să depășească o valoare $x$:
+\begin{equation}
+    Q(x) = \frac{1}{\sqrt{2\pi}} \int_x^{\infty} e^{-t^2/2} \, dt
+    \label{eq:functia_q}
+\end{equation}
+
+Funcția eroare complementară $\text{erfc}$ este definită ca:
+\begin{equation}
+    \text{erfc}(x) = \frac{2}{\sqrt{\pi}} \int_x^{\infty} e^{-t^2} \, dt
+    \label{eq:functia_erfc}
+\end{equation}
+
+Relația dintre funcția $Q$ și $\text{erfc}$ este:
+\begin{equation}
+    Q(x) = \frac{1}{2} \, \text{erfc}\left(\frac{x}{\sqrt{2}}\right)
+    \label{eq:q_erfc}
+\end{equation}
+
+sau, echivalent:
+\begin{equation}
+    \text{erfc}(x) = 2\, Q\left(x\sqrt{2}\right)
+    \label{eq:erfc_q}
+\end{equation}
+
+O aproximare utilă a funcției $Q$ pentru valori mari ale argumentului ($x > 3$) este:
+\begin{equation}
+    Q(x) \approx \frac{1}{\sqrt{2\pi} \, x} \, e^{-x^2/2}, \quad x \gg 1
+    \label{eq:q_aprox}
+\end{equation}
+
+\subsection{BER pentru BPSK}
+
+Pentru BPSK pe un canal AWGN (\textit{Additive White Gaussian Noise}), decizia optimă la receptor se realizează prin compararea semnalului recepționat cu un prag de decizie (zero, în cazul semnalelor bipolare). Probabilitatea de eroare pe bit se obține calculând probabilitatea ca zgomotul Gaussian să deplaseze semnalul recepționat dincolo de pragul de decizie.
+
+Fie $r = s_i + n$ semnalul recepționat, unde $s_i \in \{-\sqrt{E_b}, +\sqrt{E_b}\}$ este simbolul transmis, iar $n$ este zgomot Gaussian cu medie zero și varianță $\sigma^2 = N_0/2$. Probabilitatea de eroare este:
+\begin{equation}
+    P_b^{\text{BPSK}} = P(n > \sqrt{E_b}) = Q\left(\frac{\sqrt{E_b}}{\sigma}\right) = Q\left(\frac{\sqrt{E_b}}{\sqrt{N_0/2}}\right) = Q\left(\sqrt{\frac{2E_b}{N_0}}\right)
+    \label{eq:ber_bpsk}
+\end{equation}
+
+Sau, utilizând funcția $\text{erfc}$:
+\begin{equation}
+    P_b^{\text{BPSK}} = \frac{1}{2} \, \text{erfc}\left(\sqrt{\frac{E_b}{N_0}}\right)
+    \label{eq:ber_bpsk_erfc}
+\end{equation}
+
+\textbf{Exemplu numeric:} Pentru $E_b/N_0 = 10$ dB (echivalent cu $E_b/N_0 = 10$ în scară liniară):
+\begin{equation}
+    P_b^{\text{BPSK}} = Q\left(\sqrt{2 \times 10}\right) = Q(\sqrt{20}) = Q(4{,}47) \approx 3{,}87 \times 10^{-6}
+    \label{eq:ber_bpsk_exemplu}
+\end{equation}
+
+\subsection{BER pentru QPSK}
+
+Deoarece QPSK poate fi privită ca două canale BPSK independente (pe componentele I și Q), probabilitatea de eroare pe bit pentru QPSK este identică cu cea a BPSK:
+\begin{equation}
+    P_b^{\text{QPSK}} = Q\left(\sqrt{\frac{2E_b}{N_0}}\right) = \frac{1}{2}\,\text{erfc}\left(\sqrt{\frac{E_b}{N_0}}\right)
+    \label{eq:ber_qpsk}
+\end{equation}
+
+Derivarea acestui rezultat se bazează pe observația că detectorul optim pentru QPSK operează independent pe cele două componente I și Q. Pe fiecare componentă, detectorul QPSK este identic cu un detector BPSK, cu energia per bit $E_b$ (nu $E_s$). Probabilitatea de eroare pe simbol este:
+\begin{equation}
+    P_s^{\text{QPSK}} = 1 - (1 - P_b)^2 = 1 - \left[1 - Q\left(\sqrt{\frac{2E_b}{N_0}}\right)\right]^2 \approx 2\, Q\left(\sqrt{\frac{2E_b}{N_0}}\right)
+    \label{eq:ser_qpsk}
+\end{equation}
+unde aproximarea este validă la SNR ridicat (când $P_b \ll 1$).
+
+\subsection{BER pentru M-QAM (formulă generală)}
+
+Pentru schemele M-QAM cu constelație pătrată ($M = 4, 16, 64, 256, \ldots$, cu $\sqrt{M}$ întreg) și mapare Gray, probabilitatea de eroare pe bit poate fi aproximată prin \cite{proakis2008, goldsmith2005}:
+\begin{equation}
+    P_b^{\text{M-QAM}} \approx \frac{2(\sqrt{M}-1)}{\sqrt{M} \cdot \log_2 M} \, \text{erfc}\left(\sqrt{\frac{3 \log_2 M}{2(M-1)} \cdot \frac{E_b}{N_0}}\right)
+    \label{eq:ber_mqam_general}
+\end{equation}
+
+Alternativ, utilizând funcția $Q$:
+\begin{equation}
+    P_b^{\text{M-QAM}} \approx \frac{4(\sqrt{M}-1)}{\sqrt{M} \cdot \log_2 M} \, Q\left(\sqrt{\frac{3 \log_2 M}{M-1} \cdot \frac{E_b}{N_0}}\right)
+    \label{eq:ber_mqam_q}
+\end{equation}
+
+\subsection{BER pentru 16-QAM}
+
+Aplicând formula generală (\ref{eq:ber_mqam_general}) pentru $M = 16$:
+\begin{equation}
+    P_b^{\text{16-QAM}} \approx \frac{2(4-1)}{4 \cdot 4} \, \text{erfc}\left(\sqrt{\frac{3 \cdot 4}{2 \cdot 15} \cdot \frac{E_b}{N_0}}\right) = \frac{3}{8} \, \text{erfc}\left(\sqrt{\frac{2}{5} \cdot \frac{E_b}{N_0}}\right)
+    \label{eq:ber_16qam}
+\end{equation}
+
+Sau, echivalent, cu funcția $Q$:
+\begin{equation}
+    P_b^{\text{16-QAM}} \approx \frac{3}{4} \, Q\left(\sqrt{\frac{4}{5} \cdot \frac{E_b}{N_0}}\right)
+    \label{eq:ber_16qam_q}
+\end{equation}
+
+Derivarea mai detaliată a acestei expresii se poate realiza analizând separat probabilitățile de eroare ale componentelor I și Q. Fiecare componentă este, de fapt, o modulație PAM (\textit{Pulse Amplitude Modulation}) cu 4 niveluri ($\sqrt{M} = 4$). Probabilitatea de eroare pe simbol pentru o componentă PAM cu $L$ niveluri este:
+\begin{equation}
+    P_e^{\text{PAM-}L} = \frac{2(L-1)}{L} \, Q\left(\sqrt{\frac{6 E_{s,\text{PAM}}}{(L^2-1) N_0}}\right)
+    \label{eq:ber_pam}
+\end{equation}
+
+Pentru 16-QAM, cu $L = 4$ pe fiecare axă, și utilizând relația $E_s = 4E_b$:
+\begin{equation}
+    P_e^{\text{PAM-4}} = \frac{2 \cdot 3}{4} \, Q\left(\sqrt{\frac{6 \cdot 4 E_b / 2}{15 \cdot N_0}}\right) = \frac{3}{2} \, Q\left(\sqrt{\frac{4E_b}{5N_0}}\right)
+    \label{eq:ber_pam4}
+\end{equation}
+
+Cu mapare Gray, fiecare eroare de simbol pe o componentă corespunde, în medie, unei singure erori de bit (din cei 2 biți pe componentă), deci:
+\begin{equation}
+    P_b^{\text{16-QAM}} \approx \frac{P_e^{\text{PAM-4}}}{2} = \frac{3}{4} \, Q\left(\sqrt{\frac{4E_b}{5N_0}}\right)
+    \label{eq:ber_16qam_derivat}
+\end{equation}
+ceea ce confirmă expresia (\ref{eq:ber_16qam_q}).
+
+\textbf{Exemplu numeric:} Pentru $E_b/N_0 = 14$ dB (echivalent cu $E_b/N_0 = 25{,}12$ în scară liniară):
+\begin{equation}
+    P_b^{\text{16-QAM}} \approx \frac{3}{4} \, Q\left(\sqrt{\frac{4 \times 25{,}12}{5}}\right) = \frac{3}{4} \, Q\left(\sqrt{20{,}10}\right) = \frac{3}{4} \, Q(4{,}48) \approx 2{,}82 \times 10^{-6}
+    \label{eq:ber_16qam_exemplu}
+\end{equation}
+
+\subsection{BER pentru 64-QAM}
+
+Aplicând formula generală (\ref{eq:ber_mqam_general}) pentru $M = 64$:
+\begin{equation}
+    P_b^{\text{64-QAM}} \approx \frac{2(8-1)}{8 \cdot 6} \, \text{erfc}\left(\sqrt{\frac{3 \cdot 6}{2 \cdot 63} \cdot \frac{E_b}{N_0}}\right) = \frac{7}{24} \, \text{erfc}\left(\sqrt{\frac{1}{7} \cdot \frac{E_b}{N_0}}\right)
+    \label{eq:ber_64qam}
+\end{equation}
+
+Sau, cu funcția $Q$:
+\begin{equation}
+    P_b^{\text{64-QAM}} \approx \frac{7}{12} \, Q\left(\sqrt{\frac{2}{7} \cdot \frac{E_b}{N_0}}\right)
+    \label{eq:ber_64qam_q}
+\end{equation}
+
+\textbf{Exemplu numeric:} Pentru a atinge un BER de $10^{-6}$ cu 64-QAM, SNR-ul necesar se poate calcula din condiția:
+\begin{equation}
+    10^{-6} = \frac{7}{12} \, Q\left(\sqrt{\frac{2}{7} \cdot \frac{E_b}{N_0}}\right) \implies Q\left(\sqrt{\frac{2}{7} \cdot \frac{E_b}{N_0}}\right) = \frac{12 \times 10^{-6}}{7} \approx 1{,}71 \times 10^{-6}
+    \label{eq:ber_64qam_snr}
+\end{equation}
+
+Din tabelul funcției $Q$, $Q(4{,}65) \approx 1{,}67 \times 10^{-6}$, deci:
+\begin{equation}
+    \sqrt{\frac{2}{7} \cdot \frac{E_b}{N_0}} \approx 4{,}65 \implies \frac{E_b}{N_0} \approx \frac{7 \times 4{,}65^2}{2} \approx 75{,}7 \implies \frac{E_b}{N_0}\bigg|_{\text{dB}} \approx 18{,}8 \text{ dB}
+    \label{eq:ber_64qam_snr_calc}
+\end{equation}
+
+\subsection{Sinteză comparativă a performanțelor BER}
+
+Tabelul~\ref{tab:ber_comparativ} sintetizează formulele BER și SNR-urile necesare pentru diferite rate de eroare.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Sinteză comparativă a performanțelor BER pentru diferite scheme de modulație}
+    \label{tab:ber_comparativ}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Modulație} & \textbf{Formula BER} & \textbf{$E_b/N_0$ pt. $\text{BER}=10^{-3}$} & \textbf{$E_b/N_0$ pt. $\text{BER}=10^{-6}$} \\
+        \hline
+        BPSK & $Q\!\left(\!\sqrt{\frac{2E_b}{N_0}}\right)$ & $\approx 6{,}8$ dB & $\approx 10{,}5$ dB \\
+        \hline
+        QPSK & $Q\!\left(\!\sqrt{\frac{2E_b}{N_0}}\right)$ & $\approx 6{,}8$ dB & $\approx 10{,}5$ dB \\
+        \hline
+        16-QAM & $\frac{3}{4} Q\!\left(\!\sqrt{\frac{4E_b}{5N_0}}\right)$ & $\approx 10{,}5$ dB & $\approx 14{,}5$ dB \\
+        \hline
+        64-QAM & $\frac{7}{12} Q\!\left(\!\sqrt{\frac{2E_b}{7N_0}}\right)$ & $\approx 14{,}8$ dB & $\approx 18{,}8$ dB \\
+        \hline
+    \end{tabular}
+\end{table}
+
+% Placeholder pentru curba BER vs Eb/N0
+\begin{figure}[htbp]
+    \centering
+    % \includegraphics[width=0.75\textwidth]{figuri/ber_comparativ.pdf}
+    % TODO: Adaugă graficul BER vs Eb/N0 pentru BPSK, QPSK, 16-QAM, 64-QAM
+    \fbox{\parbox{0.75\textwidth}{\centering\vspace{5cm}\textbf{Curbele BER vs. $E_b/N_0$}\\Grafic semilogaritmic cu BER pe axa $y$ (scară log)\\și $E_b/N_0$ [dB] pe axa $x$\\Curbe pentru: BPSK/QPSK, 16-QAM, 64-QAM\\Curbele se deplasează spre dreapta cu creșterea ordinului $M$\vspace{5cm}}}
+    \caption{Comparația curbelor BER vs. $E_b/N_0$ pentru BPSK, QPSK, 16-QAM și 64-QAM pe canal AWGN}
+    \label{fig:ber_comparativ}
+\end{figure}
+
+Din Figura~\ref{fig:ber_comparativ} și Tabelul~\ref{tab:ber_comparativ} se observă clar compromisul fundamental: creșterea ordinului modulației îmbunătățește eficiența spectrală, dar necesită un SNR mai ridicat pentru a menține aceeași rată de eroare. Diferența de SNR între modulații succesive este de aproximativ 4 dB, ceea ce corespunde unui factor de aproximativ 2,5 în putere.
+
+
+% ============================================================================
+\section{Diagrame de constelație}
+\label{sec:diagrame_constelatie}
+
+\subsection{Definiție și principii de bază}
+
+Diagrama de constelație (\textit{constellation diagram}) este o reprezentare grafică bidimensională a schemei de modulație digitale, în care fiecare simbol posibil este reprezentat ca un punct în planul complex (sau, echivalent, în planul I-Q). Axa orizontală corespunde componentei \textit{in-phase} (I), iar axa verticală corespunde componentei \textit{quadrature} (Q) \cite{haykin2014}.
+
+Formal, un simbol $s_i$ al unei constelații cu $M$ simboluri este reprezentat ca un număr complex:
+\begin{equation}
+    s_i = I_i + j \, Q_i, \quad i = 1, 2, \ldots, M
+    \label{eq:simbol_complex}
+\end{equation}
+unde $I_i$ și $Q_i$ sunt componentele \textit{in-phase} și \textit{quadrature} ale simbolului $i$.
+
+Echivalent, fiecare simbol poate fi exprimat în coordonate polare:
+\begin{equation}
+    s_i = r_i \, e^{j\theta_i}, \quad r_i = \sqrt{I_i^2 + Q_i^2}, \quad \theta_i = \arctan\frac{Q_i}{I_i}
+    \label{eq:simbol_polar}
+\end{equation}
+unde $r_i$ este amplitudinea (modulul) simbolului, iar $\theta_i$ este faza acestuia.
+
+\subsection{Interpretarea diagramelor de constelație}
+
+Diagramele de constelație oferă informații esențiale despre performanțele și proprietățile unei scheme de modulație:
+
+\begin{enumerate}
+    \item \textbf{Eficiența spectrală}: Numărul de puncte din constelație determină direct eficiența spectrală. O constelație cu $M$ puncte oferă $\log_2 M$ biți per simbol.
+
+    \item \textbf{Robustețea la zgomot}: Distanța între punctele constelației indică rezistența la zgomot. Cu cât punctele sunt mai distanțate, cu atât schema de modulație este mai robustă.
+
+    \item \textbf{Variația anvelopei}: Dacă toate punctele se află pe un cerc (cazul M-PSK), anvelopa semnalului este constantă, ceea ce este avantajos pentru amplificatoarele de putere. Dacă punctele au amplitudini diferite (cazul M-QAM), anvelopa variază, crescând PAPR.
+
+    \item \textbf{Simetria constelației}: Constelațiile simetrice (față de ambele axe și față de origine) sunt preferate deoarece asigură o distribuție echilibrată a puterii între componentele I și Q.
+\end{enumerate}
+
+\subsection{Distanța minimă între simboluri}
+\label{subsec:distanta_minima}
+
+Distanța minimă Euclidiană $d_{\min}$ între oricare două simboluri ale constelației este parametrul cel mai important care determină performanțele la zgomot:
+\begin{equation}
+    d_{\min} = \min_{i \neq j} \|s_i - s_j\| = \min_{i \neq j} \sqrt{(I_i - I_j)^2 + (Q_i - Q_j)^2}
+    \label{eq:dmin_general}
+\end{equation}
+
+La SNR ridicat, probabilitatea de eroare pe simbol este dominată de perechile de simboluri aflate la distanța minimă și poate fi aproximată prin \textit{nearest neighbor union bound}:
+\begin{equation}
+    P_s \approx \bar{N}_{\min} \cdot Q\left(\frac{d_{\min}}{2\sigma}\right) = \bar{N}_{\min} \cdot Q\left(\frac{d_{\min}}{\sqrt{2N_0}}\right)
+    \label{eq:nearest_neighbor}
+\end{equation}
+unde $\bar{N}_{\min}$ este numărul mediu de vecini la distanța minimă per simbol, iar $\sigma^2 = N_0/2$ este varianța zgomotului pe fiecare componentă \cite{proakis2008}.
+
+Tabelul~\ref{tab:dmin_comparativ} prezintă distanțele minime normalizate pentru schemele de modulație studiate.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Distanța minimă Euclidiană normalizată și numărul mediu de vecini}
+    \label{tab:dmin_comparativ}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Modulație} & $d_{\min}$ (funcție de $E_b$) & $d_{\min}^2 / E_b$ & $\bar{N}_{\min}$ \\
+        \hline
+        BPSK & $2\sqrt{E_b}$ & 4 & 1 \\
+        \hline
+        QPSK & $2\sqrt{E_b}$ & 4 & 2 \\
+        \hline
+        16-QAM & $\sqrt{8E_b/5}$ & 1,6 & 3 \\
+        \hline
+        64-QAM & $\sqrt{4E_b/7}$ & 0,571 & 3,5 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Se observă o scădere progresivă a $d_{\min}^2/E_b$ odată cu creșterea ordinului modulației, ceea ce explică degradarea performanțelor BER.
+
+\subsection{Influența zgomotului asupra constelației}
+
+În practică, semnalul recepționat conține zgomot adăugat, ceea ce face ca punctele recepționate să nu mai coincidă exact cu punctele ideale ale constelației. În prezența zgomotului AWGN, fiecare punct recepționat poate fi modelat ca:
+\begin{equation}
+    r = s_i + n, \quad n = n_I + j \, n_Q
+    \label{eq:semnal_receptionat}
+\end{equation}
+unde $n_I$ și $n_Q$ sunt componente de zgomot Gaussian independente, fiecare cu medie zero și varianță $\sigma^2 = N_0/2$.
+
+Rezultatul vizual este o ``nor'' de puncte (\textit{cloud}) în jurul fiecărui punct ideal al constelației. Dispersia acestui nor este proporțională cu puterea zgomotului ($\sigma^2$). La SNR ridicat, norile sunt compacte și bine separate; la SNR scăzut, norile se suprapun parțial, iar suprapunerea este sursa erorilor de decizie \cite{sklar2001}.
+
+% Placeholder pentru influența zgomotului asupra constelației
+\begin{figure}[htbp]
+    \centering
+    % \includegraphics[width=0.9\textwidth]{figuri/constelatie_zgomot.pdf}
+    % TODO: Adaugă diagrame de constelație 16-QAM recepționate la diferite nivele de SNR
+    \fbox{\parbox{0.9\textwidth}{\centering\vspace{4cm}\textbf{Influența zgomotului asupra constelației 16-QAM}\\(a) SNR = 25 dB -- puncte concentrate, erori rare\\(b) SNR = 15 dB -- dispersie moderată\\(c) SNR = 10 dB -- dispersie mare, suprapunere parțială a norilor\vspace{4cm}}}
+    \caption{Diagrama constelației 16-QAM recepționate la diferite niveluri de SNR: (a) 25 dB, (b) 15 dB, (c) 10 dB}
+    \label{fig:constelatie_zgomot}
+\end{figure}
+
+Un instrument cantitativ utilizat pentru evaluarea calității constelației recepționate este \textit{Error Vector Magnitude} (EVM), definit ca:
+\begin{equation}
+    \text{EVM} = \sqrt{\frac{\frac{1}{N}\sum_{k=1}^{N} |r_k - s_{i_k}|^2}{P_s}} \times 100\%
+    \label{eq:evm}
+\end{equation}
+unde $r_k$ este al $k$-lea simbol recepționat, $s_{i_k}$ este simbolul ideal corespunzător, iar $P_s$ este puterea medie a simbolurilor transmise. EVM-ul este utilizat extensiv în standardele de comunicații (LTE, Wi-Fi) pentru a specifica cerințele de calitate a transmisiei \cite{lte3gpp, ieee80211}.
+
+Relația aproximativă între EVM și SNR este:
+\begin{equation}
+    \text{SNR [dB]} \approx -20 \log_{10}\left(\frac{\text{EVM}}{100}\right)
+    \label{eq:evm_snr}
+\end{equation}
+
+De exemplu, un EVM de $5\%$ corespunde unui SNR de aproximativ $26$ dB, iar un EVM de $12{,}5\%$ corespunde unui SNR de aproximativ $18$ dB.
+
+
+% ============================================================================
+\section{Modulația adaptivă}
+\label{sec:modulatie_adaptiva}
+
+\subsection{Conceptul de bază}
+
+Modulația adaptivă (\textit{Adaptive Modulation and Coding} -- AMC) este o tehnică prin care parametrii transmisiei (schema de modulație, rata de codificare a canalului și, eventual, puterea de transmisie) sunt ajustați dinamic în funcție de condițiile instantanee ale canalului de comunicație \cite{goldsmith2005}. Obiectivul principal este maximizarea debitului de date (\textit{throughput}) menținând în același timp probabilitatea de eroare pe bit sub un prag acceptabil.
+
+Într-un sistem cu modulație fixă, transmițătorul utilizează aceeași schemă de modulație indiferent de calitatea canalului. Aceasta conduce la două situații suboptime:
+\begin{itemize}
+    \item Când canalul este de calitate bună (SNR ridicat), o modulație robustă dar de ordin scăzut (de exemplu, BPSK) nu exploatează întreaga capacitate a canalului, ducând la un debit de date mai mic decât cel posibil.
+    \item Când canalul este de calitate slabă (SNR scăzut), o modulație de ordin înalt (de exemplu, 64-QAM) produce o rată de eroare inacceptabilă, ceea ce necesită retransmisii frecvente și degradează debitul efectiv.
+\end{itemize}
+
+Modulația adaptivă rezolvă aceste probleme prin ajustarea continuă a schemei de modulație la condițiile curente ale canalului, aproximând astfel limita teoretică a capacității Shannon.
+
+\subsection{Principiul de funcționare al selecției dinamice}
+
+Funcționarea unui sistem cu modulație adaptivă presupune existența unui mecanism de feedback prin care receptorul comunică transmițătorului informația despre calitatea curentă a canalului. Acest mecanism include următoarele etape \cite{tse2005}:
+
+\begin{enumerate}
+    \item \textbf{Estimarea canalului}: Receptorul estimează raportul semnal-zgomot (SNR) sau raportul semnal-zgomot-plus-interferență (SINR) al canalului, utilizând semnale pilot sau simboluri de referință.
+
+    \item \textbf{Raportarea calității canalului}: Receptorul transmite un indicator al calității canalului (\textit{Channel Quality Indicator} -- CQI) către transmițător, prin canalul de feedback. În LTE, de exemplu, CQI este un index de la 0 la 15 \cite{lte3gpp}.
+
+    \item \textbf{Selecția schemei de modulație}: Transmițătorul selectează schema de modulație și rata de codificare (MCS -- \textit{Modulation and Coding Scheme}) corespunzătoare CQI-ului primit, conform unui tabel predefinit.
+
+    \item \textbf{Transmisia datelor}: Datele sunt transmise utilizând schema MCS selectată.
+
+    \item \textbf{Repetarea ciclului}: Procesul se repetă periodic, cu o rată de actualizare suficient de rapidă pentru a urmări variațiile canalului.
+\end{enumerate}
+
+% Placeholder pentru diagrama bloc a sistemului de modulație adaptivă
+\begin{figure}[htbp]
+    \centering
+    % \includegraphics[width=0.85\textwidth]{figuri/sistem_modulatie_adaptiva.pdf}
+    % TODO: Adaugă diagrama bloc: Tx -> Canal -> Rx -> Estimare canal -> CQI -> Feedback -> Tx (selectie MCS)
+    \fbox{\parbox{0.85\textwidth}{\centering\vspace{4cm}\textbf{Diagrama bloc a sistemului de modulație adaptivă}\\Transmițător $\to$ Canal $\to$ Receptor $\to$ Estimare SNR\\$\downarrow$\\CQI $\to$ Canal feedback $\to$ Selecție MCS $\to$ Transmițător\vspace{4cm}}}
+    \caption{Diagrama bloc a unui sistem de comunicație cu modulație adaptivă}
+    \label{fig:sistem_adaptiv}
+\end{figure}
+
+\subsection{Pragurile SNR pentru selecția modulației}
+
+Un element central al modulației adaptive este definirea pragurilor SNR care determină trecerea de la o schemă de modulație la alta. Aceste praguri sunt stabilite astfel încât probabilitatea de eroare pe bit să fie menținută sub o valoare țintă $P_b^{\text{target}}$ pentru fiecare schemă de modulație \cite{goldsmith2005}.
+
+Fie $\gamma = E_s / N_0$ raportul semnal-zgomot instantaneu (per simbol). Pragurile $\gamma_1, \gamma_2, \gamma_3, \gamma_4$ sunt definite astfel:
+\begin{equation}
+    \text{Schema de modulație} =
+    \begin{cases}
+        \text{Fără transmisie} & \text{dacă } \gamma < \gamma_1 \\
+        \text{BPSK} & \text{dacă } \gamma_1 \leq \gamma < \gamma_2 \\
+        \text{QPSK} & \text{dacă } \gamma_2 \leq \gamma < \gamma_3 \\
+        \text{16-QAM} & \text{dacă } \gamma_3 \leq \gamma < \gamma_4 \\
+        \text{64-QAM} & \text{dacă } \gamma \geq \gamma_4
+    \end{cases}
+    \label{eq:praguri_snr}
+\end{equation}
+
+Pragurile se calculează inversând formulele BER pentru BER-ul țintă. De exemplu, pentru un BER țintă de $10^{-3}$:
+
+\begin{itemize}
+    \item \textbf{Pragul BPSK} ($\gamma_1$): Din $P_b = Q\left(\sqrt{2\gamma/1}\right) = 10^{-3}$, obținem $\sqrt{2\gamma_1} = Q^{-1}(10^{-3}) \approx 3{,}09$, deci $\gamma_1 \approx 4{,}77$ (adică $6{,}8$ dB).
+
+    \item \textbf{Pragul QPSK} ($\gamma_2$): Deoarece QPSK are aceeași performanță BER ca BPSK per bit, dar $E_s = 2E_b$, pragul per simbol este $\gamma_2 \approx 2 \times 4{,}77 = 9{,}54$ (adică $9{,}8$ dB).
+
+    \item \textbf{Pragul 16-QAM} ($\gamma_3$): Din formula BER pentru 16-QAM cu $\gamma = E_s/N_0 = 4 E_b/N_0$, se obține $\gamma_3 \approx 47{,}7$ (adică $16{,}8$ dB).
+
+    \item \textbf{Pragul 64-QAM} ($\gamma_4$): Similar, $\gamma_4 \approx 302$ (adică $24{,}8$ dB).
+\end{itemize}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Praguri SNR tipice pentru modulație adaptivă (BER țintă $= 10^{-3}$, fără codificare canal)}
+    \label{tab:praguri_snr}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Modulație} & \textbf{Biți/simbol} & \textbf{$E_b/N_0$ min [dB]} & \textbf{SNR prag [dB]} & \textbf{Debit relativ} \\
+        \hline
+        Fără transmisie & 0 & --- & $< 6{,}8$ & 0 \\
+        \hline
+        BPSK & 1 & 6,8 & 6,8 & 1$\times$ \\
+        \hline
+        QPSK & 2 & 6,8 & 9,8 & 2$\times$ \\
+        \hline
+        16-QAM & 4 & 10,5 & 16,8 & 4$\times$ \\
+        \hline
+        64-QAM & 6 & 14,8 & 24,8 & 6$\times$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Compromisul BER vs. throughput}
+
+Modulația adaptivă realizează un compromis optim între rata de eroare pe bit și debitul de date (\textit{throughput}). Acest compromis poate fi vizualizat ca o „scară" în graficul eficienței spectrale vs. SNR: la fiecare nivel de SNR, sistemul selectează modulația cu cea mai mare eficiență spectrală care îndeplinește cerința BER \cite{goldsmith2005}.
+
+Eficiența spectrală medie a unui sistem cu modulație adaptivă se calculează ca media ponderată a eficiențelor spectrale ale fiecărei scheme, ponderate cu probabilitățile ca SNR-ul instantaneu să se afle în intervalul corespunzător:
+\begin{equation}
+    \bar{\eta} = \sum_{k=1}^{K} \log_2 M_k \cdot P(\gamma_k \leq \gamma < \gamma_{k+1})
+    \label{eq:eficienta_medie}
+\end{equation}
+unde $K$ este numărul de scheme de modulație disponibile, $M_k$ este ordinul schemei $k$, iar $P(\gamma_k \leq \gamma < \gamma_{k+1})$ este probabilitatea ca SNR-ul instantaneu să se afle între pragurile $\gamma_k$ și $\gamma_{k+1}$.
+
+Pentru un canal cu fading Rayleigh, SNR-ul instantaneu urmează o distribuție exponențială:
+\begin{equation}
+    f_{\gamma}(\gamma) = \frac{1}{\bar{\gamma}} e^{-\gamma/\bar{\gamma}}, \quad \gamma \geq 0
+    \label{eq:pdf_rayleigh}
+\end{equation}
+unde $\bar{\gamma}$ este SNR-ul mediu. Probabilitățile din ecuația (\ref{eq:eficienta_medie}) se calculează analitic:
+\begin{equation}
+    P(\gamma_k \leq \gamma < \gamma_{k+1}) = e^{-\gamma_k/\bar{\gamma}} - e^{-\gamma_{k+1}/\bar{\gamma}}
+    \label{eq:prob_interval}
+\end{equation}
+
+% Placeholder pentru graficul eficiență spectrală vs SNR
+\begin{figure}[htbp]
+    \centering
+    % \includegraphics[width=0.75\textwidth]{figuri/eficienta_spectrala_adaptiva.pdf}
+    % TODO: Adaugă graficul eficienței spectrale vs SNR mediu, comparând modulația fixă vs adaptivă
+    \fbox{\parbox{0.75\textwidth}{\centering\vspace{4.5cm}\textbf{Eficiența spectrală: modulație fixă vs. adaptivă}\\Grafic cu SNR mediu [dB] pe axa $x$ și eficiență spectrală [biți/s/Hz] pe axa $y$\\Curba modulației adaptive (în scară) vs. curba capacității Shannon\\vs. curbele modulațiilor fixe\vspace{4.5cm}}}
+    \caption{Comparația eficienței spectrale între modulația adaptivă, modulațiile fixe și limita Shannon}
+    \label{fig:eficienta_adaptiva}
+\end{figure}
+
+Câștigul modulației adaptive față de modulația fixă este semnificativ, mai ales pe canalele cu fading. Goldsmith și Chua \cite{goldsmith2005} au demonstrat că un sistem cu modulație adaptivă pe un canal cu fading Rayleigh poate atinge o eficiență spectrală cu până la 10--15 dB mai aproape de limita Shannon comparativ cu un sistem cu modulație fixă care ar necesita un SNR de gardă foarte mare pentru a garanta aceeași rată de eroare.
+
+\textbf{Exemplu numeric:} Considerăm un canal cu fading Rayleigh cu SNR mediu $\bar{\gamma} = 20$ dB ($= 100$ liniar) și BER țintă $= 10^{-3}$. Utilizând pragurile din Tabelul~\ref{tab:praguri_snr}:
+
+Probabilitățile pentru fiecare regim de modulație sunt:
+\begin{itemize}
+    \item Fără transmisie ($\gamma < 4{,}77$): $P = 1 - e^{-4{,}77/100} = 0{,}0466$
+    \item BPSK ($4{,}77 \leq \gamma < 9{,}54$): $P = e^{-4{,}77/100} - e^{-9{,}54/100} = 0{,}0441$
+    \item QPSK ($9{,}54 \leq \gamma < 47{,}7$): $P = e^{-9{,}54/100} - e^{-47{,}7/100} = 0{,}2875$
+    \item 16-QAM ($47{,}7 \leq \gamma < 302$): $P = e^{-47{,}7/100} - e^{-302/100} = 0{,}5719$
+    \item 64-QAM ($\gamma \geq 302$): $P = e^{-302/100} = 0{,}0489$
+\end{itemize}
+
+Eficiența spectrală medie rezultă:
+\begin{equation}
+    \bar{\eta} = 1 \times 0{,}0441 + 2 \times 0{,}2875 + 4 \times 0{,}5719 + 6 \times 0{,}0489 \approx 3{,}20 \text{ biți/s/Hz}
+    \label{eq:eficienta_exemplu}
+\end{equation}
+
+Comparativ, un sistem cu modulație fixă QPSK ar oferi constant 2 biți/s/Hz (dar cu un BER variabil), în timp ce capacitatea Shannon la $\bar{\gamma} = 20$ dB este $C = \log_2(1 + 100) = 6{,}66$ biți/s/Hz. Modulația adaptivă atinge astfel $3{,}20/6{,}66 \approx 48\%$ din capacitatea Shannon, cu un BER garantat sub $10^{-3}$.
+
+\subsection{Standarde de comunicații care utilizează modulația adaptivă}
+
+Modulația adaptivă este o componentă esențială a practic tuturor standardelor moderne de comunicații fără fir. În continuare sunt prezentate câteva dintre cele mai importante implementări.
+
+\subsubsection{LTE și LTE-Advanced}
+
+Standardul LTE (\textit{Long Term Evolution}), specificat de 3GPP \cite{lte3gpp}, utilizează modulația adaptivă pe fiecare resursă timp-frecvență (\textit{resource block}). Schemele de modulație disponibile sunt QPSK, 16-QAM și 64-QAM (iar în LTE-Advanced, și 256-QAM). Selecția se face pe baza indicatorului CQI raportat de terminalul mobil. Tabelul MCS din LTE definește 29 de combinații modulație-codificare, oferind o granularitate fină a adaptării la condițiile canalului.
+
+\subsubsection{5G NR}
+
+Standardul 5G NR (\textit{New Radio}) extinde principiile LTE, adăugând suport pentru modulații de ordin și mai înalt, inclusiv 256-QAM în downlink și uplink. 5G NR introduce, de asemenea, adaptarea mai rapidă a schemei MCS, cu perioade de actualizare de ordinul milisecundelor, permițând urmărirea variațiilor rapide ale canalului în medii cu mobilitate ridicată \cite{molisch2023}.
+
+Tabelul~\ref{tab:5g_mcs} prezintă o selecție din tabelul MCS al 5G NR.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Selecție din tabelul MCS al 5G NR \cite{lte3gpp}}
+    \label{tab:5g_mcs}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Index MCS} & \textbf{Modulație} & \textbf{Rata codificare} & \textbf{Eficiență spectrală [biți/s/Hz]} \\
+        \hline
+        0 & QPSK & 120/1024 & 0,2344 \\
+        \hline
+        5 & QPSK & 449/1024 & 0,8770 \\
+        \hline
+        10 & 16-QAM & 340/1024 & 1,3281 \\
+        \hline
+        15 & 16-QAM & 616/1024 & 2,4063 \\
+        \hline
+        20 & 64-QAM & 567/1024 & 3,3223 \\
+        \hline
+        25 & 64-QAM & 873/1024 & 5,1152 \\
+        \hline
+        27 & 64-QAM & 948/1024 & 5,5547 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsubsection{Wi-Fi (IEEE 802.11)}
+
+Standardele Wi-Fi \cite{ieee80211} utilizează modulația adaptivă sub denumirea de \textit{rate adaptation}. IEEE 802.11ac suportă modulații de la BPSK la 256-QAM, iar IEEE 802.11ax (Wi-Fi 6) introduce 1024-QAM. Algoritmul de selecție a ratei (cum ar fi Minstrel, utilizat în Linux) monitorizează rata de succes a pachetelor și ajustează schema MCS pentru a maximiza throughput-ul net.
+
+Tabelul~\ref{tab:wifi_mcs} prezintă schemele MCS disponibile în IEEE 802.11ac.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Schemele MCS din standardul IEEE 802.11ac \cite{ieee80211}}
+    \label{tab:wifi_mcs}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{MCS} & \textbf{Modulație} & \textbf{Rata codificare} & \textbf{Debit (1 flux, 80 MHz)} \\
+        \hline
+        0 & BPSK & 1/2 & 29,3 Mbiți/s \\
+        \hline
+        2 & QPSK & 3/4 & 87,8 Mbiți/s \\
+        \hline
+        4 & 16-QAM & 3/4 & 175,5 Mbiți/s \\
+        \hline
+        6 & 64-QAM & 3/4 & 263,3 Mbiți/s \\
+        \hline
+        8 & 256-QAM & 3/4 & 351,0 Mbiți/s \\
+        \hline
+        9 & 256-QAM & 5/6 & 390,0 Mbiți/s \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Provocări în implementarea modulației adaptive}
+
+Implementarea eficientă a modulației adaptive implică o serie de provocări tehnice:
+
+\begin{enumerate}
+    \item \textbf{Întârzierea feedback-ului}: Există o întârziere inevitabilă între momentul estimării canalului de către receptor și momentul aplicării noii scheme MCS de către transmițător. Dacă canalul variază rapid (fading cu doppler ridicat), informația de feedback poate fi depășită (\textit{outdated}) la momentul utilizării.
+
+    \item \textbf{Erori de estimare a canalului}: Estimarea imperfectă a SNR-ului poate conduce la o selecție suboptimă a schemei MCS. O supraestimare a SNR-ului duce la alegerea unei modulații prea agresive (BER ridicat), în timp ce o subestimare conduce la o utilizare ineficientă a canalului.
+
+    \item \textbf{Overhead-ul de semnalizare}: Raportarea CQI și semnalizarea schemei MCS selectate consumă resurse de transmisie, reducând debitul util.
+
+    \item \textbf{Histereză în comutare}: Pentru a evita comutările frecvente între scheme de modulație (\textit{ping-pong effect}), se implementează marje de histereză în jurul pragurilor SNR.
+
+    \item \textbf{Interacțiunea cu HARQ}: În sistemele cu retransmisie automată (HARQ -- \textit{Hybrid Automatic Repeat Request}), modulația adaptivă trebuie coordonată cu mecanismul de retransmisie pentru a optimiza performanțele globale \cite{tse2005}.
+\end{enumerate}
+
+\subsection{Relevanța modulației adaptive pentru prezenta lucrare}
+
+Modulația adaptivă reprezintă subiectul central al prezentei lucrări de licență. În capitolele următoare, se va dezvolta un model de simulare a unui sistem de comunicație cu modulație adaptivă, se vor implementa algoritmii de selecție a schemei de modulație pe baza condițiilor de canal și se vor analiza performanțele obținute în diverse scenarii de propagare.
+
+Înțelegerea aprofundată a schemelor de modulație individuale (BPSK, QPSK, 16-QAM, 64-QAM), a performanțelor lor BER și a compromisurilor asociate, prezentate în acest capitol, constituie fundamentul teoretic necesar pentru proiectarea și evaluarea sistemului de modulație adaptivă care va fi descris în continuare.
